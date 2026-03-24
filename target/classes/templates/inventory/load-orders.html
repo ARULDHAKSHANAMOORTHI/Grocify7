@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Load Orders - Inventory</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand" style="color:#16a085;">Smart Grocery</span>
+    <a th:href="@{/inventory/dashboard}">Dashboard</a>
+    <a th:href="@{/inventory/messages}">Messages</a>
+    <a th:href="@{/inventory/receive-goods}">Receive Goods</a>
+    <a th:href="@{/inventory/load-orders}" class="active">Load Orders</a>
+    <a th:href="@{/inventory/stock}">Stock Audit</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar"><span class="page-title">Load Orders for Delivery</span></div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr><th>Order ID</th><th>Customer</th><th>Delivery Address</th><th>Agent</th><th>Items</th><th>Action</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="order : ${orders}">
+                    <td>#<span th:text="${order.id}"></span></td>
+                    <td th:text="${order.customer.name}"></td>
+                    <td th:text="${order.deliveryAddress}"></td>
+                    <td th:text="${order.deliveryAgent != null ? order.deliveryAgent.name : 'Unassigned'}"></td>
+                    <td>
+                        <span th:each="item, stat : ${order.items}">
+                            <span th:text="${item.product.name}"></span> x<span th:text="${item.quantity}"></span>
+                            <span th:unless="${stat.last}">, </span>
+                        </span>
+                    </td>
+                    <td>
+                        <form th:action="@{'/inventory/orders/' + ${order.id} + '/loaded'}" method="post">
+                            <button type="submit" class="btn btn-success">Mark Loaded</button>
+                        </form>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="6" style="text-align:center; color:#666;">No orders to load</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

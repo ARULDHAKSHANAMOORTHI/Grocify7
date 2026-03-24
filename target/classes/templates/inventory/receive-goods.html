@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Receive Goods - Inventory</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand" style="color:#16a085;">Smart Grocery</span>
+    <a th:href="@{/inventory/dashboard}">Dashboard</a>
+    <a th:href="@{/inventory/messages}">Messages</a>
+    <a th:href="@{/inventory/receive-goods}" class="active">Receive Goods</a>
+    <a th:href="@{/inventory/load-orders}">Load Orders</a>
+    <a th:href="@{/inventory/stock}">Stock Audit</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar"><span class="page-title">Receive Supplier Goods</span></div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="card">
+        <p style="color:#555; margin-bottom:1rem;">Products approved by Admin are listed below. Enter the warehouse location and confirm receipt.</p>
+        <p><a th:href="@{/inventory/messages}" class="btn btn-primary">View All Messages</a></p>
+    </div>
+
+    <!-- Send Message to Admin Section -->
+    <div class="card" style="background:#fff3cd; border-left:6px solid #ff6b6b; padding:1.5rem;">
+        <h3 style="margin-top:0; color:#d63031;">🔔 Tell Admin: I Received Goods from Supplier</h3>
+        
+        <!-- Quick Action Button -->
+        <form method="post" th:action="@{/inventory/send-message-to-admin}" style="margin-bottom:1rem;">
+            <input type="hidden" name="message" value="✅ Goods received and warehouse inspected. Ready for inventory entry and payment processing.">
+            <button type="submit" class="btn btn-success" style="background:#27ae60; color:white; padding:0.7rem 1.5rem; font-size:1rem; font-weight:bold; border:none; border-radius:4px; cursor:pointer;">
+                ✅ CLICK HERE: I Received Goods from Supplier
+            </button>
+        </form>
+
+        <hr style="margin:1rem 0; border:none; border-top:1px solid #ddd;">
+
+        <!-- Or Custom Message -->
+        <p style="color:#555; margin:0.5rem 0; font-weight:bold;">Or send a custom message:</p>
+        <form method="post" th:action="@{/inventory/send-message-to-admin}">
+            <div style="display:flex; gap:1rem;">
+                <textarea name="message" placeholder="Write custom message to Admin (e.g., 'All items inspected and stored in Rack-A5')" 
+                          style="flex:1; padding:0.5rem; border:1px solid #ddd; border-radius:4px; min-height:50px; font-family:Arial, sans-serif;"></textarea>
+                <button type="submit" class="btn btn-info" style="padding:0.5rem 1rem; height:fit-content; white-space:nowrap;">📤 Send Message</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Admin Messages Section -->
+    <div class="card" th:if="${!#lists.isEmpty(messages)}">
+        <h3 style="margin-top:0; color:#16a085;">📬 Admin Messages</h3>
+        <div th:each="message : ${messages}" style="border-left:4px solid #3498db; padding:1rem; margin:0.5rem 0; background:#f8f9fa;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+                <div>
+                    <p style="margin:0; font-weight:bold; color:#2c3e50;">
+                        <span th:text="${message.sender.name}"></span>
+                        <span th:if="${message.sentAt}" style="color:#999; font-size:0.85em;" th:text="'(' + ${#temporals.format(message.sentAt, 'dd-MMM HH:mm')} + ')'"></span>
+                    </p>
+                    <p style="margin:0.5rem 0 0 0; color:#555;" th:text="${message.body}"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Approved Supplier Products - Pending Receipt</h3>
+        <div th:if="${#lists.isEmpty(approvedProducts)}" style="color:#3498db; padding:1rem; background:#ecf0f1; border-radius:4px;">
+            ℹ️ No approved goods pending. 
+            <br><br>
+            <strong>Next Steps:</strong>
+            <ul style="margin:0.5rem 0; padding-left:1.5rem;">
+                <li>Wait for Admin to <strong>approve supplier products</strong></li>
+                <li>Check <strong>Messages</strong> for notifications from Admin</li>
+                <li>Once approved products arrive, they will appear here</li>
+            </ul>
+            <p style="margin-top:1rem;">
+                <a th:href="@{/inventory/messages}" class="btn btn-primary" style="display:inline-block;">📬 Check Messages from Admin</a>
+            </p>
+        </div>
+        <table th:if="${!#lists.isEmpty(approvedProducts)}">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product Name</th>
+                    <th>Supplier</th>
+                    <th>Quantity</th>
+                    <th>Expiry Date</th>
+                    <th>Price/Unit</th>
+                    <th>Transport Mode</th>
+                    <th>Vehicle Number</th>
+                    <th>Supplier Location</th>
+                    <th>Warehouse Location</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="product : ${approvedProducts}">
+                    <td th:text="${product.id}"></td>
+                    <td th:text="${product.name}"></td>
+                    <td th:text="${product.supplier.name}"></td>
+                    <td th:text="${product.quantity}"></td>
+                    <td th:text="${product.expiryDate}"></td>
+                    <td th:text="'₹' + ${product.pricePerUnit}"></td>
+                    <td th:text="${product.transportMode}"></td>
+                    <td>
+                        <span th:if="${product.vehicleNumber != null and !#strings.isEmpty(product.vehicleNumber)}"
+                              style="background:#eaf4fb; color:#2980b9; padding:0.2rem 0.6rem; border-radius:4px; font-weight:bold;"
+                              th:text="${product.vehicleNumber}"></span>
+                        <span th:if="${product.vehicleNumber == null or #strings.isEmpty(product.vehicleNumber)}"
+                              style="color:#aaa; font-style:italic;">N/A</span>
+                    </td>
+                    <td th:text="${product.location}"></td>
+                    <td>
+                        <form method="post" th:action="@{'/inventory/supplier-products/' + ${product.id} + '/confirm-receipt'}" style="display:flex; gap:0.5rem; align-items:center;">
+                            <input type="text" name="location" placeholder="e.g. Rack-A3" required style="width:130px; padding:0.3rem;">
+                            <button type="submit" class="btn btn-success" style="padding:0.3rem 0.8rem;">✅ Confirm</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

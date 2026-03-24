@@ -1,0 +1,7 @@
+.stock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+.stock-card { padding: 1rem; border-radius: 8px; background: white; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+.stock-card.expiring { border-left: 4px solid #f39c12; }
+.stock-card.critical { border-left: 4px solid #e74c3c; }
+.stock-level { font-size: 1.8rem; font-weight: bold; }
+.stock-level.low { color: #e74c3c; }
+.stock-level.ok { color: #27ae60; }

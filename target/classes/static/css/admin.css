@@ -1,0 +1,6 @@
+.sidebar { background: #1a252f; }
+.sidebar .brand { color: #3498db; font-size: 1.2rem; font-weight: bold; padding: 1rem; margin-bottom: 1rem; display: block; }
+.approval-card { border-left: 4px solid #3498db; }
+.approval-card.pending { border-left-color: #f39c12; }
+.approval-card.approved { border-left-color: #27ae60; }
+.approval-card.rejected { border-left-color: #e74c3c; }

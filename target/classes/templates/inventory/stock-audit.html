@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Stock Audit - Inventory</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/inventory.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand" style="color:#16a085;">Smart Grocery</span>
+    <a th:href="@{/inventory/dashboard}">Dashboard</a>
+    <a th:href="@{/inventory/messages}">Messages</a>
+    <a th:href="@{/inventory/receive-goods}">Receive Goods</a>
+    <a th:href="@{/inventory/load-orders}">Load Orders</a>
+    <a th:href="@{/inventory/stock}" class="active">Stock Audit</a>
+    <a th:href="@{/inventory/stock/expiring}">Expiring Stock</a>
+    <a th:href="@{/inventory/stock/critical}">Critical Stock</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar">
+        <span class="page-title" th:text="${type != null ? type : 'Stock Audit'}">Stock Audit</span>
+        <div>
+            <a th:href="@{/inventory/stock}" class="btn btn-primary">All Stock</a>
+            <a th:href="@{/inventory/stock/expiring}" class="btn btn-warning" style="margin-left:0.5rem;">Expiring</a>
+            <a th:href="@{/inventory/stock/critical}" class="btn btn-danger" style="margin-left:0.5rem;">Critical</a>
+        </div>
+    </div>
+
+    <!-- All stock view -->
+    <div th:if="${stocks}" class="card">
+        <table>
+            <thead>
+                <tr><th>Product</th><th>Quantity</th><th>Location</th><th>Received</th><th>Expiry</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="stock : ${stocks}">
+                    <td th:text="${stock.product.name}"></td>
+                    <td th:text="${stock.quantity}"></td>
+                    <td th:text="${stock.warehouseLocation}"></td>
+                    <td th:text="${stock.receivedDate}"></td>
+                    <td th:text="${stock.expiryDate}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(stocks)}">
+                    <td colspan="5" style="text-align:center; color:#666;">No stock records</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Alerts view -->
+    <div th:if="${alerts}" class="card">
+        <table>
+            <thead>
+                <tr><th>Product</th><th>Stock</th><th>Expiry</th><th>Location</th><th>Alert</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="alert : ${alerts}">
+                    <td th:text="${alert.productName}"></td>
+                    <td th:text="${alert.currentStock}"></td>
+                    <td th:text="${alert.expiryDate}"></td>
+                    <td th:text="${alert.warehouseLocation}"></td>
+                    <td>
+                        <span class="badge" th:classappend="${alert.alertType == 'LOW_STOCK' ? 'badge-rejected' : 'badge-pending'}"
+                              th:text="${alert.alertType}"></span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(alerts)}">
+                    <td colspan="5" style="text-align:center; color:green;">No alerts</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

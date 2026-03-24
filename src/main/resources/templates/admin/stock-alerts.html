@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Stock Alerts - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand">Smart Grocery</span>
+    <a th:href="@{/admin/dashboard}">Dashboard</a>
+    <a th:href="@{/admin/supplier-requests}">Supplier Requests</a>
+    <a th:href="@{/admin/publish-product}">Publish Product</a>
+    <a th:href="@{/admin/manage-products}">Manage Products</a>
+    <a th:href="@{/admin/orders}">Orders &amp; Delivery</a>
+    <a th:href="@{/admin/stock-alerts}" class="active">Stock Alerts</a>
+    <a th:href="@{/admin/messages}">Messages</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar"><span class="page-title">Stock Alerts</span></div>
+
+    <div class="card">
+        <h3>Expiring Soon (within 30 days)</h3>
+        <table style="margin-top:1rem;">
+            <thead><tr><th>Product</th><th>Stock</th><th>Expiry Date</th><th>Location</th></tr></thead>
+            <tbody>
+                <tr th:each="alert : ${expiringStock}">
+                    <td th:text="${alert.productName}"></td>
+                    <td th:text="${alert.currentStock}"></td>
+                    <td th:text="${alert.expiryDate}"></td>
+                    <td th:text="${alert.warehouseLocation}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(expiringStock)}">
+                    <td colspan="4" style="text-align:center; color:green;">No products expiring soon</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Critical Stock (below 10 units)</h3>
+        <table style="margin-top:1rem;">
+            <thead><tr><th>Product</th><th>Current Stock</th><th>Location</th></tr></thead>
+            <tbody>
+                <tr th:each="alert : ${criticalStock}">
+                    <td th:text="${alert.productName}"></td>
+                    <td style="color:#e74c3c; font-weight:bold;" th:text="${alert.currentStock}"></td>
+                    <td th:text="${alert.warehouseLocation}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(criticalStock)}">
+                    <td colspan="3" style="text-align:center; color:green;">All stock levels are OK</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

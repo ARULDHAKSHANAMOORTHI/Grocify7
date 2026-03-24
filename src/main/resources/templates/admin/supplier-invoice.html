@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Supplier Invoice</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <style>
+        .invoice-wrapper {
+            max-width: 780px;
+            margin: 0 auto;
+        }
+        .invoice-paper {
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.12);
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+        }
+        .invoice-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: #fff;
+            padding: 2rem 2.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        .invoice-header .brand { font-size: 1.6rem; font-weight: 700; letter-spacing: 0.02em; }
+        .invoice-header .brand span { color: #27ae60; }
+        .invoice-header .brand-sub { font-size: 0.82rem; color: #95a5a6; margin-top: 0.25rem; }
+        .invoice-meta { text-align: right; }
+        .invoice-meta .inv-no { font-size: 1.1rem; font-weight: 700; color: #27ae60; }
+        .invoice-meta .inv-date { font-size: 0.82rem; color: #bdc3c7; margin-top: 0.3rem; }
+        .invoice-body { padding: 2rem 2.5rem; }
+        .inv-section-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.07em;
+            color: #2c3e50;
+            border-bottom: 2px solid #27ae60;
+            padding-bottom: 0.4rem;
+            margin: 1.6rem 0 1rem;
+        }
+        .inv-table { width: 100%; border-collapse: collapse; }
+        .inv-table td { padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+        .inv-table .lbl { font-weight: 600; color: #555; width: 38%; }
+        .inv-table .val { color: #222; }
+        .inv-total-row td { font-size: 1.05rem; font-weight: 700; color: #27ae60;
+                            border-top: 2px solid #27ae60; padding-top: 0.75rem; }
+        .status-badge {
+            display: inline-block;
+            background: #d4edda;
+            color: #155724;
+            padding: 0.2rem 0.8rem;
+            border-radius: 12px;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+        .invoice-footer {
+            background: #f8f9fa;
+            border-top: 1px solid #e9ecef;
+            padding: 1.2rem 2.5rem;
+            text-align: center;
+            color: #888;
+            font-size: 0.8rem;
+        }
+        .action-bar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+        @media print {
+            .sidebar, .top-bar, .action-bar { display: none !important; }
+            .main-content { margin-left: 0 !important; }
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand">Smart Grocery</span>
+    <a th:href="@{/admin/dashboard}">Dashboard</a>
+    <a th:href="@{/admin/supplier-requests}" class="active">Supplier Requests</a>
+    <a th:href="@{/admin/publish-product}">Publish Product</a>
+    <a th:href="@{/admin/manage-products}">Manage Products</a>
+    <a th:href="@{/admin/orders}">Orders &amp; Delivery</a>
+    <a th:href="@{/admin/stock-alerts}">Stock Alerts</a>
+    <a th:href="@{/admin/messages}">Messages</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+
+<div class="main-content">
+    <div class="top-bar">
+        <span class="page-title">&#128196; Supplier Payment Invoice</span>
+    </div>
+
+    <div class="invoice-wrapper">
+        <!-- Action bar -->
+        <div class="action-bar">
+            <a th:href="@{/admin/supplier-requests}" class="btn btn-warning">&#8592; Back to Requests</a>
+            <a th:href="@{'/admin/supplier-payments/' + ${payment.id} + '/invoice/pdf'}"
+               class="btn btn-primary">&#11123; Download PDF</a>
+            <button onclick="window.print()" class="btn btn-success">&#128424; Print Invoice</button>
+        </div>
+
+        <!-- Invoice paper -->
+        <div class="invoice-paper">
+            <!-- Header -->
+            <div class="invoice-header">
+                <div>
+                    <div class="brand">Smart<span>Grocery</span></div>
+                    <div class="brand-sub">Smart Grocery Management System</div>
+                </div>
+                <div class="invoice-meta">
+                    <div class="inv-no">
+                        # SGM-INV-<span th:text="${payment.id}"></span>
+                    </div>
+                    <div class="inv-date">
+                        Paid: <span th:text="${#temporals.format(payment.paidAt, 'dd MMM yyyy, HH:mm')}"></span>
+                    </div>
+                    <div style="margin-top:0.5rem;">
+                        <span class="status-badge">&#9989; PAYMENT COMPLETED</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="invoice-body">
+
+                <!-- Supplier Details -->
+                <div class="inv-section-title">Supplier Details</div>
+                <table class="inv-table">
+                    <tr>
+                        <td class="lbl">Supplier Name</td>
+                        <td class="val" th:text="${payment.supplier.name}"></td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Email</td>
+                        <td class="val" th:text="${payment.supplier.email}"></td>
+                    </tr>
+                    <tr th:if="${payment.supplier.phone}">
+                        <td class="lbl">Phone</td>
+                        <td class="val" th:text="${payment.supplier.phone}"></td>
+                    </tr>
+                </table>
+
+                <!-- Product Details -->
+                <div class="inv-section-title">Product Details</div>
+                <table class="inv-table">
+                    <tr>
+                        <td class="lbl">Product Name</td>
+                        <td class="val" th:text="${payment.supplierProduct.name}"></td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Description</td>
+                        <td class="val" th:text="${payment.supplierProduct.description ?: '-'}"></td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Quantity Supplied</td>
+                        <td class="val" th:text="${payment.supplierProduct.quantity} + ' units'"></td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Price per Unit</td>
+                        <td class="val">&#8377;<span th:text="${#numbers.formatDecimal(payment.supplierProduct.pricePerUnit, 1, 2)}"></span></td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Transport Mode</td>
+                        <td class="val" th:text="${payment.supplierProduct.transportMode}"></td>
+                    </tr>
+                    <tr th:if="${payment.supplierProduct.vehicleType}">
+                        <td class="lbl">Vehicle Type</td>
+                        <td class="val" th:text="${payment.supplierProduct.vehicleType}"></td>
+                    </tr>
+                    <tr th:if="${payment.supplierProduct.vehicleNumber}">
+                        <td class="lbl">Vehicle Number</td>
+                        <td class="val" th:text="${payment.supplierProduct.vehicleNumber}"></td>
+                    </tr>
+                    <tr th:if="${payment.supplierProduct.expiryDate}">
+                        <td class="lbl">Expiry Date</td>
+                        <td class="val" th:text="${payment.supplierProduct.expiryDate}"></td>
+                    </tr>
+                    <tr class="inv-total-row">
+                        <td class="lbl">Total Amount</td>
+                        <td>&#8377;<span th:text="${#numbers.formatDecimal(payment.amount, 1, 2)}"></span></td>
+                    </tr>
+                </table>
+
+                <!-- Payment Details -->
+                <div class="inv-section-title">Payment Details</div>
+                <table class="inv-table">
+                    <tr>
+                        <td class="lbl">Payment Method</td>
+                        <td class="val" th:text="${payment.paymentMethod ?: '-'}"></td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Transaction ID / Ref.</td>
+                        <td class="val" th:text="${payment.transactionId ?: '-'}"></td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Payment Date &amp; Time</td>
+                        <td class="val" th:text="${#temporals.format(payment.paidAt, 'dd MMM yyyy, HH:mm')}"></td>
+                    </tr>
+                    <tr>
+                        <td class="lbl">Payment Status</td>
+                        <td class="val"><span class="status-badge" th:text="${payment.status}"></span></td>
+                    </tr>
+                </table>
+
+            </div><!-- /invoice-body -->
+
+            <!-- Footer -->
+            <div class="invoice-footer">
+                <p>&#128274; This is a system-generated invoice from Smart Grocery Management System.</p>
+                <p>Invoice # SGM-INV-<span th:text="${payment.id}"></span>
+                   &nbsp;|&nbsp; Generated on <span th:text="${#temporals.format(#temporals.createNow(), 'dd MMM yyyy, HH:mm')}"></span>
+                </p>
+            </div>
+        </div><!-- /invoice-paper -->
+    </div><!-- /invoice-wrapper -->
+</div>
+</body>
+</html>

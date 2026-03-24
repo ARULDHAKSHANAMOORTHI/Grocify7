@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Orders &amp; Delivery - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand">Smart Grocery</span>
+    <a th:href="@{/admin/dashboard}">Dashboard</a>
+    <a th:href="@{/admin/supplier-requests}">Supplier Requests</a>
+    <a th:href="@{/admin/publish-product}">Publish Product</a>
+    <a th:href="@{/admin/manage-products}">Manage Products</a>
+    <a th:href="@{/admin/orders}" class="active">Orders &amp; Delivery</a>
+    <a th:href="@{/admin/stock-alerts}">Stock Alerts</a>
+    <a th:href="@{/admin/messages}">Messages</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar"><span class="page-title">Orders &amp; Delivery Management</span></div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Delivery Agent</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="order : ${orders}">
+                    <td>#<span th:text="${order.id}"></span></td>
+                    <td th:text="${order.customer.name}"></td>
+                    <td>&#8377;<span th:text="${order.totalAmount}"></span></td>
+                    <td>
+                        <span class="badge" th:classappend="'badge-' + ${order.status.name().toLowerCase()}"
+                              th:text="${order.status}"></span>
+                    </td>
+                    <td th:text="${order.deliveryAgent != null ? order.deliveryAgent.name : '-'}"></td>
+                    <td>
+                        <form th:if="${order.status.name() == 'CONFIRMED'}"
+                              th:action="@{'/admin/orders/' + ${order.id} + '/assign-agent'}"
+                              method="post" style="display:flex; gap:0.5rem;">
+                            <select name="agentId" required>
+                                <option value="">Select agent</option>
+                                <option th:each="agent : ${agents}"
+                                        th:value="${agent.id}"
+                                        th:text="${agent.name}"></option>
+                            </select>
+                            <button type="submit" class="btn btn-primary">Assign</button>
+                        </form>
+                        <span th:unless="${order.status.name() == 'CONFIRMED'}" style="color:#888;">-</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="6" style="text-align:center; color:#666;">No orders found</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand">Smart Grocery</span>
+    <a th:href="@{/admin/dashboard}" class="active">Dashboard</a>
+    <a th:href="@{/admin/supplier-requests}">Supplier Requests</a>
+    <a th:href="@{/admin/publish-product}">Publish Product</a>
+    <a th:href="@{/admin/manage-products}">Manage Products</a>
+    <a th:href="@{/admin/orders}">Orders &amp; Delivery</a>
+    <a th:href="@{/admin/stock-alerts}">Stock Alerts</a>
+    <a th:href="@{/admin/messages}">Messages</a>
+    <a th:href="@{/auth/logout}" style="margin-top:auto; color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar">
+        <span class="page-title">Admin Dashboard</span>
+        <span>Welcome, <strong th:text="${user.name}"></strong></span>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="stat-grid" th:if="${dashboard}">
+        <div class="stat-card">
+            <div class="number" th:text="${dashboard.totalProducts}">0</div>
+            <div class="label">Total Products</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" th:text="${dashboard.totalOrders}">0</div>
+            <div class="label">Total Orders</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" th:text="${dashboard.pendingSupplierRequests}">0</div>
+            <div class="label">Pending Supplier Requests</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" th:text="${dashboard.pendingPayments}">0</div>
+            <div class="label">Pending Payments</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" th:text="${dashboard.lowStockProducts}">0</div>
+            <div class="label">Low Stock Products</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" th:text="${dashboard.freeDeliveryAgents}">0</div>
+            <div class="label">Free Delivery Agents</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" th:text="${dashboard.unreadMessages}">0</div>
+            <div class="label">Unread Messages</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Quick Actions</h3>
+        <div style="display:flex; gap:1rem; margin-top:1rem; flex-wrap:wrap;">
+            <a th:href="@{/admin/supplier-requests}" class="btn btn-primary">Review Supplier Requests</a>
+            <a th:href="@{/admin/publish-product}" class="btn btn-success">Publish New Product</a>
+            <a th:href="@{/admin/orders}" class="btn btn-warning">Manage Orders</a>
+            <a th:href="@{/admin/stock-alerts}" class="btn btn-danger">View Stock Alerts</a>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+.delivery-card { border-left: 4px solid #16a085; margin-bottom: 1rem; }
+.delivery-card .order-id { font-size: 1.2rem; font-weight: bold; color: #16a085; }
+.delivery-status { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 20px; font-size: 0.85rem; }
+.delivery-status.assigned { background: #cce5ff; color: #004085; }
+.delivery-status.in-transit { background: #fff3cd; color: #856404; }
+.delivery-status.delivered { background: #d4edda; color: #155724; }

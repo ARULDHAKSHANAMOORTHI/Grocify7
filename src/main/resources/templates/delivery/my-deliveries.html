@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>My Deliveries</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/delivery.css}">
+</head>
+
+<body>
+    <div class="sidebar">
+        <span class="brand" style="color:#16a085;">Smart Grocery</span>
+        <a th:href="@{/delivery/dashboard}">Dashboard</a>
+        <a th:href="@{/delivery/my-deliveries}" class="active">My Deliveries</a>
+        <a th:href="@{/delivery/messages}">Messages</a>
+        <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+    </div>
+    <div class="main-content">
+        <div class="top-bar">
+            <span class="page-title">My Deliveries</span>
+            <span>Welcome, <strong th:text="${user.name}"></strong></span>
+        </div>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <div class="card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Customer</th>
+                        <th>Phone</th>
+                        <th>Address</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="delivery : ${deliveries}">
+                        <td>#<span th:text="${delivery.order.id}"></span></td>
+                        <td th:text="${delivery.order.deliveryName}"></td>
+                        <td th:text="${delivery.order.deliveryPhone}"></td>
+                        <td th:text="${delivery.order.deliveryAddress}"></td>
+                        <td>
+                            <span class="delivery-status" th:classappend="${delivery.status.name().toLowerCase()}"
+                                th:text="${delivery.status}"></span>
+                        </td>
+                        <td>
+                            <form
+                                th:if="${delivery.status.name() != 'DELIVERED' and delivery.order.status.name() == 'OUT_FOR_DELIVERY'}"
+                                th:action="@{'/delivery/assignments/' + ${delivery.id} + '/delivered'}" method="post">
+                                <button type="submit" class="btn btn-success">Mark Delivered</button>
+                            </form>
+                            <span th:if="${delivery.status.name() == 'DELIVERED'}" style="color:#27ae60;">✅
+                                Delivered</span>
+                            <span
+                                th:if="${delivery.status.name() != 'DELIVERED' and delivery.order.status.name() != 'OUT_FOR_DELIVERY'}"
+                                style="color:#f39c12;">⏳ Waiting for inventory to load</span>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(deliveries)}">
+                        <td colspan="6" style="text-align:center; color:#666;">No deliveries assigned</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+
+</html>

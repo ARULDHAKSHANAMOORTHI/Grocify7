@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Products - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .products-table { width:100%; border-collapse:collapse; background:#fff; border-radius:8px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+        .products-table th { background:#2c3e50; color:#fff; padding:0.75rem 1rem; text-align:left; font-size:0.875rem; }
+        .products-table td { padding:0.75rem 1rem; border-bottom:1px solid #f0f0f0; font-size:0.875rem; vertical-align:middle; }
+        .products-table tr:last-child td { border-bottom:none; }
+        .products-table tr:hover td { background:#f8f9fa; }
+        .category-form { display:flex; gap:0.4rem; align-items:center; }
+        .category-form select { padding:0.3rem 0.5rem; border:1px solid #ddd; border-radius:4px; font-size:0.82rem; }
+        .badge-category { display:inline-block; padding:0.2rem 0.6rem; border-radius:12px; font-size:0.75rem; font-weight:600; background:#e8f5e9; color:#27ae60; }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand">Smart Grocery</span>
+    <a th:href="@{/admin/dashboard}">Dashboard</a>
+    <a th:href="@{/admin/supplier-requests}">Supplier Requests</a>
+    <a th:href="@{/admin/publish-product}">Publish Product</a>
+    <a th:href="@{/admin/manage-products}" class="active">Manage Products</a>
+    <a th:href="@{/admin/orders}">Orders &amp; Delivery</a>
+    <a th:href="@{/admin/stock-alerts}">Stock Alerts</a>
+    <a th:href="@{/admin/messages}">Messages</a>
+    <a th:href="@{/auth/logout}" style="margin-top:auto; color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar">
+        <span class="page-title">Manage Products &amp; Categories</span>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div class="card" style="padding:0; overflow:hidden;">
+        <table class="products-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product Name</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Current Category</th>
+                    <th>Change Category</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="product, stat : ${products}">
+                    <td th:text="${stat.count}"></td>
+                    <td th:text="${product.name}"></td>
+                    <td>&#8377;<span th:text="${product.price}"></span></td>
+                    <td th:text="${product.currentStock}"></td>
+                    <td>
+                        <span class="badge-category"
+                              th:text="${product.category != null ? product.category.displayName : 'None'}"></span>
+                    </td>
+                    <td>
+                        <form method="post"
+                              th:action="@{/admin/products/{id}/update-category(id=${product.id})}"
+                              class="category-form">
+                            <select name="category">
+                                <option th:each="cat : ${categories}"
+                                        th:value="${cat.name()}"
+                                        th:text="${cat.displayName}"
+                                        th:selected="${product.category != null and product.category == cat}"></option>
+                            </select>
+                            <button type="submit" class="btn btn-primary" style="padding:0.3rem 0.7rem; font-size:0.82rem;">Save</button>
+                        </form>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <p th:if="${#lists.isEmpty(products)}" style="text-align:center; padding:2rem; color:#888;">No products published yet.</p>
+    </div>
+</div>
+<script th:src="@{/js/admin.js}"></script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Supplier Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/supplier.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand" style="color:#9b59b6;">Smart Grocery</span>
+    <a th:href="@{/supplier/dashboard}" class="active">Dashboard</a>
+    <a th:href="@{/supplier/add-product}">Submit Product</a>
+    <a th:href="@{/supplier/payments}">Payment History</a>
+    <a th:href="@{/supplier/messages}" style="position:relative;">Messages
+        <span th:if="${unreadMessages != null and unreadMessages > 0}"
+              style="background:#e74c3c;color:#fff;border-radius:50%;padding:1px 6px;font-size:11px;margin-left:6px;"
+              th:text="${unreadMessages}"></span>
+    </a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar">
+        <span class="page-title">Supplier Dashboard</span>
+        <span>Welcome, <strong th:text="${user.name}"></strong></span>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+            <h3>My Product Submissions</h3>
+            <a th:href="@{/supplier/add-product}" class="btn btn-primary">+ Submit New Product</a>
+        </div>
+        <table>
+            <thead>
+                <tr><th>Product</th><th>Quantity</th><th>Price/Unit</th><th>Expiry</th><th>Transport</th><th>Status</th><th>Remarks</th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="product : ${submissions}">
+                    <td th:text="${product.name}"></td>
+                    <td th:text="${product.quantity}"></td>
+                    <td>&#8377;<span th:text="${product.pricePerUnit}"></span></td>
+                    <td th:text="${product.expiryDate}"></td>
+                    <td th:text="${product.transportMode}"></td>
+                    <td>
+                        <span class="badge" th:classappend="'badge-' + ${product.status.name().toLowerCase()}"
+                              th:text="${product.status}"></span>
+                    </td>
+                    <td th:text="${product.adminRemarks != null ? product.adminRemarks : '-'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(submissions)}">
+                    <td colspan="7" style="text-align:center; color:#666;">No submissions yet</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

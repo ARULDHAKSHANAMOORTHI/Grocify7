@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Supplier Requests - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand">Smart Grocery</span>
+    <a th:href="@{/admin/dashboard}">Dashboard</a>
+    <a th:href="@{/admin/supplier-requests}" class="active">Supplier Requests</a>
+    <a th:href="@{/admin/publish-product}">Publish Product</a>
+    <a th:href="@{/admin/manage-products}">Manage Products</a>
+    <a th:href="@{/admin/orders}">Orders &amp; Delivery</a>
+    <a th:href="@{/admin/stock-alerts}">Stock Alerts</a>
+    <a th:href="@{/admin/messages}">Messages</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar">
+        <span class="page-title">Supplier Product Requests</span>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <div th:each="product : ${products}" class="card approval-card" th:classappend="${product.status.name().toLowerCase()}">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+                <h3 th:text="${product.name}"></h3>
+                <p>Supplier: <strong th:text="${product.supplier.name}"></strong></p>
+                <p>Quantity: <span th:text="${product.quantity}"></span> units at
+                    &#8377;<span th:text="${product.pricePerUnit}"></span>/unit</p>
+                <p>Expiry: <span th:text="${product.expiryDate}"></span> |
+                   Transport: <span th:text="${product.transportMode}"></span></p>
+                <p>Location: <span th:text="${product.location}"></span></p>
+                <p th:if="${product.adminRemarks}">Remarks: <em th:text="${product.adminRemarks}"></em></p>
+            </div>
+            <span class="badge" th:classappend="'badge-' + ${product.status.name().toLowerCase()}"
+                  th:text="${product.status}"></span>
+        </div>
+
+        <div th:if="${product.status.name() == 'PENDING'}" style="margin-top:1rem; display:flex; gap:1rem;">
+            <form th:action="@{'/admin/supplier-products/' + ${product.id} + '/approve'}" method="post" style="display:inline;">
+                <input type="text" name="remarks" placeholder="Approval remarks (optional)" style="width:200px;">
+                <button type="submit" class="btn btn-success" onclick="return confirmAction('Approve this product?')">Approve</button>
+            </form>
+            <form th:action="@{'/admin/supplier-products/' + ${product.id} + '/reject'}" method="post" style="display:inline;">
+                <input type="text" name="remarks" placeholder="Rejection reason" required style="width:200px;">
+                <button type="submit" class="btn btn-danger" onclick="return confirmAction('Reject this product?')">Reject</button>
+            </form>
+        </div>
+
+        <div th:if="${product.status.name() == 'APPROVED'}" style="margin-top:1rem; display:flex; gap:1rem;">
+            <form th:action="@{'/admin/supplier-products/' + ${product.id} + '/mark-received'}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-info" onclick="return confirmAction('Mark as received? (Inventory can now confirm receipt)')">Mark as Received</button>
+            </form>
+        </div>
+
+        <div th:if="${product.status.name() == 'RECEIVED'}" style="margin-top:1rem;">
+            <button type="button" class="btn btn-primary"
+                    th:data-id="${product.id}"
+                    th:data-name="${product.name}"
+                    th:data-amount="${#numbers.formatDecimal(product.pricePerUnit * product.quantity, 1, 2)}"
+                    onclick="openPayModal(this)">
+                &#128179; Pay Supplier (&#8377;<span th:text="${#numbers.formatDecimal(product.pricePerUnit * product.quantity, 1, 2)}"></span>)
+            </button>
+        </div>
+
+        <div th:if="${product.status.name() == 'PAID'}" style="margin-top:1rem; padding:0.5rem 0.75rem; background:#d4edda; border-left:4px solid #28a745; border-radius:4px; display:flex; justify-content:space-between; align-items:center;">
+            <p style="margin:0; color:#155724; font-weight:bold;">&#9989; Payment Completed</p>
+            <a th:href="@{'/admin/supplier-products/' + ${product.id} + '/invoice'}"
+               style="font-size:0.85rem; color:#155724; border:1px solid #28a745; padding:0.25rem 0.75rem; border-radius:4px; text-decoration:none;">
+                &#128196; View Invoice
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(products)}" class="card">
+        <p style="text-align:center; color:#666;">No supplier product requests found.</p>
+    </div>
+</div>
+<!-- ── Payment Modal ── -->
+<div id="payModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.55); z-index:2000; justify-content:center; align-items:center;">
+    <div style="background:#fff; border-radius:10px; padding:2rem; width:440px; max-width:92vw; box-shadow:0 12px 40px rgba(0,0,0,0.25);">
+        <h3 style="margin:0 0 0.25rem; color:#2c3e50;">&#128179; Process Supplier Payment</h3>
+        <p id="payModalDesc" style="color:#666; font-size:0.9rem; margin-bottom:1.5rem; border-bottom:1px solid #eee; padding-bottom:0.75rem;"></p>
+
+        <form id="payForm" method="post">
+            <div style="margin-bottom:1rem;">
+                <label style="display:block; font-weight:600; margin-bottom:0.4rem; color:#2c3e50;">Payment Method <span style="color:#e74c3c;">*</span></label>
+                <select name="paymentMethod" id="pmMethod" required
+                        style="width:100%; padding:0.5rem; border:1px solid #ddd; border-radius:4px; font-size:0.95rem;">
+                    <option value="">Select payment method</option>
+                    <option value="Bank Transfer">&#127968; Bank Transfer</option>
+                    <option value="UPI">&#128241; UPI</option>
+                    <option value="NEFT/RTGS">&#128196; NEFT / RTGS</option>
+                    <option value="Cheque">&#9999; Cheque</option>
+                    <option value="Cash">&#128181; Cash</option>
+                </select>
+            </div>
+            <div style="margin-bottom:1.5rem;">
+                <label style="display:block; font-weight:600; margin-bottom:0.4rem; color:#2c3e50;">Transaction ID / Reference No. <span style="color:#e74c3c;">*</span></label>
+                <input type="text" name="transactionId" id="pmTxn" required
+                       placeholder="e.g., TXN123456789 or CHQ001234"
+                       style="width:100%; padding:0.5rem; border:1px solid #ddd; border-radius:4px; font-size:0.95rem; box-sizing:border-box;"/>
+                <small style="color:#888; display:block; margin-top:0.3rem;">Enter bank reference / UTR / cheque number</small>
+            </div>
+            <div style="display:flex; gap:0.75rem;">
+                <button type="submit" class="btn btn-success" style="flex:1; font-size:1rem;">&#9989; Confirm &amp; Pay</button>
+                <button type="button" class="btn btn-warning" onclick="closePayModal()" style="flex:1; font-size:1rem;">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script th:src="@{/js/admin.js}"></script>
+<script>
+function openPayModal(btn) {
+    const id     = btn.getAttribute('data-id');
+    const name   = btn.getAttribute('data-name');
+    const amount = btn.getAttribute('data-amount');
+    document.getElementById('payForm').action = '/admin/supplier-products/' + id + '/pay';
+    document.getElementById('payModalDesc').textContent = name + '  —  ₹' + amount;
+    document.getElementById('pmMethod').value = '';
+    document.getElementById('pmTxn').value    = '';
+    const modal = document.getElementById('payModal');
+    modal.style.display = 'flex';
+}
+function closePayModal() {
+    document.getElementById('payModal').style.display = 'none';
+}
+document.getElementById('payModal').addEventListener('click', function(e) {
+    if (e.target === this) closePayModal();
+});
+</script>
+</body>
+</html>

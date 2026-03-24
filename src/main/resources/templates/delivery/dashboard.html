@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Delivery Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/delivery.css}">
+</head>
+
+<body>
+    <div class="sidebar">
+        <span class="brand" style="color:#16a085;">Smart Grocery</span>
+        <a th:href="@{/delivery/dashboard}" class="active">Dashboard</a>
+        <a th:href="@{/delivery/my-deliveries}">My Deliveries</a>
+        <a th:href="@{/delivery/messages}">Messages</a>
+        <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+    </div>
+    <div class="main-content">
+        <div class="top-bar">
+            <span class="page-title">Delivery Agent Dashboard</span>
+            <span>Welcome, <strong th:text="${user.name}"></strong></span>
+        </div>
+
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="number" th:text="${assignments.size()}">0</div>
+                <div class="label">Total Assignments</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" style="color:#27ae60;"
+                    th:text="${#lists.size(assignments.?[status.name() == 'DELIVERED'])}">0</div>
+                <div class="label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="number" style="color:#f39c12;"
+                    th:text="${#lists.size(assignments.?[status.name() != 'DELIVERED'])}">0</div>
+                <div class="label">Pending</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Recent Assignments</h3>
+            <div th:each="delivery : ${assignments}" class="delivery-card card" style="margin-top:1rem;">
+                <div class="order-id">Order #<span th:text="${delivery.order.id}"></span></div>
+                <p>Customer: <span th:text="${delivery.order.customer.name}"></span></p>
+                <p>Address: <span th:text="${delivery.order.deliveryAddress}"></span></p>
+                <span class="delivery-status" th:classappend="${delivery.status.name().toLowerCase()}"
+                    th:text="${delivery.status}"></span>
+                <div th:if="${delivery.status.name() != 'DELIVERED' and delivery.order.status.name() == 'OUT_FOR_DELIVERY'}"
+                    style="margin-top:0.75rem;">
+                    <form th:action="@{'/delivery/assignments/' + ${delivery.id} + '/delivered'}" method="post">
+                        <button type="submit" class="btn btn-success">Mark Delivered</button>
+                    </form>
+                </div>
+                <div th:if="${delivery.status.name() != 'DELIVERED' and delivery.order.status.name() != 'OUT_FOR_DELIVERY'}"
+                    style="margin-top:0.75rem;">
+                    <span style="color:#f39c12;">⏳ Waiting for inventory to load</span>
+                </div>
+            </div>
+            <p th:if="${#lists.isEmpty(assignments)}" style="text-align:center; color:#666; margin-top:1rem;">No
+                assignments yet</p>
+        </div>
+    </div>
+    <script th:src="@{/js/auth.js}"></script>
+</body>
+
+</html>

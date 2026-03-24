@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart Grocery – Database Table Diagram</title>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #0d1117; color: #c9d1d9; margin: 0; padding: 20px; }
+    h1 { text-align: center; color: #58a6ff; margin-bottom: 4px; }
+    p.sub  { text-align: center; color: #8b949e; margin-bottom: 24px; font-size: 14px; }
+    .mermaid { background: #161b22; border-radius: 12px; padding: 24px; overflow: auto; }
+
+    /* Legend */
+    .legend { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin: 24px 0 8px; }
+    .legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .badge { padding: 3px 10px; border-radius: 20px; font-weight: 600; font-size: 12px; }
+    .pk  { background:#1f6feb; color:#fff; }
+    .fk  { background:#3d1a1a; color:#f85149; }
+    .one { background:#1a3d1a; color:#3fb950; }
+
+    /* Table summary cards */
+    .cards { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 30px; }
+    .card  { background:#161b22; border:1px solid #30363d; border-radius:10px;
+             padding:14px 18px; min-width:220px; flex:1 1 220px; }
+    .card h3 { margin: 0 0 8px; color:#58a6ff; font-size:14px; }
+    .card ul { margin:0; padding-left:18px; font-size:12px; color:#8b949e; line-height:1.8; }
+    .card ul li b { color:#c9d1d9; }
+  </style>
+</head>
+<body>
+
+<h1>🛒 Smart Grocery Management — Database Diagram</h1>
+<p class="sub">12 Tables · All Foreign Key Relationships · Spring Boot JPA / MySQL</p>
+
+<div class="legend">
+  <div class="legend-item"><span class="badge pk">PK</span> Primary Key</div>
+  <div class="legend-item"><span class="badge fk">FK</span> Foreign Key</div>
+  <div class="legend-item"><span class="badge one">||—o{</span> One-to-Many</div>
+  <div class="legend-item"><span class="badge one">||—||</span> One-to-One</div>
+</div>
+
+<div class="mermaid">
+erDiagram
+
+    users {
+        BIGINT   id          PK
+        VARCHAR  name
+        VARCHAR  email       "UNIQUE"
+        VARCHAR  password
+        VARCHAR  phone
+        VARCHAR  role        "ADMIN|SUPPLIER|INVENTORY|CUSTOMER|DELIVERY"
+        BOOLEAN  is_active
+        DATETIME created_at
+    }
+
+    supplier_products {
+        BIGINT   id             PK
+        BIGINT   supplier_id    FK
+        VARCHAR  name
+        TEXT     description
+        VARCHAR  picture_url
+        INT      quantity
+        DATE     expiry_date
+        VARCHAR  transport_mode "SELF|COMPANY_VEHICLE|TRUCK|REFRIGERATED"
+        VARCHAR  location
+        DECIMAL  price_per_unit
+        VARCHAR  status         "PENDING|APPROVED|RECEIVED|PAID"
+        VARCHAR  admin_remarks
+        DATETIME submitted_at
+    }
+
+    supplier_payments {
+        BIGINT   id                  PK
+        BIGINT   supplier_product_id FK
+        BIGINT   supplier_id         FK
+        DECIMAL  amount
+        VARCHAR  status              "PENDING|COMPLETED"
+        DATETIME paid_at
+    }
+
+    products {
+        BIGINT   id                  PK
+        BIGINT   supplier_product_id FK
+        VARCHAR  name
+        TEXT     description
+        VARCHAR  picture_url
+        INT      min_quantity
+        INT      max_quantity
+        DECIMAL  price
+        INT      current_stock
+        BOOLEAN  is_active
+        DATETIME published_at
+    }
+
+    warehouse_stock {
+        BIGINT   id                 PK
+        BIGINT   product_id         FK
+        INT      quantity
+        VARCHAR  warehouse_location
+        DATE     received_date
+        DATE     expiry_date
+    }
+
+    orders {
+        BIGINT   id                PK
+        BIGINT   customer_id       FK
+        VARCHAR  delivery_name
+        VARCHAR  delivery_phone
+        TEXT     delivery_address
+        DECIMAL  total_amount
+        VARCHAR  status            "PLACED|CONFIRMED|SHIPPED|DELIVERED|CANCELLED"
+        BIGINT   delivery_agent_id FK
+        DATETIME placed_at
+    }
+
+    order_items {
+        BIGINT  id         PK
+        BIGINT  order_id   FK
+        BIGINT  product_id FK
+        INT     quantity
+        DECIMAL unit_price
+    }
+
+    payments {
+        BIGINT   id             PK
+        BIGINT   order_id       FK "UNIQUE"
+        DECIMAL  amount
+        VARCHAR  method
+        VARCHAR  status         "PENDING|COMPLETED"
+        VARCHAR  transaction_id
+        DATETIME paid_at
+    }
+
+    carts {
+        BIGINT   id          PK
+        BIGINT   customer_id FK "UNIQUE"
+        DATETIME created_at
+    }
+
+    cart_items {
+        BIGINT id         PK
+        BIGINT cart_id    FK
+        BIGINT product_id FK
+        INT    quantity
+    }
+
+    deliveries {
+        BIGINT   id                PK
+        BIGINT   order_id          FK "UNIQUE"
+        BIGINT   delivery_agent_id FK
+        VARCHAR  status            "ASSIGNED|IN_TRANSIT|DELIVERED"
+        DATETIME assigned_at
+        DATETIME delivered_at
+    }
+
+    messages {
+        BIGINT   id          PK
+        BIGINT   sender_id   FK
+        BIGINT   receiver_id FK
+        VARCHAR  subject
+        TEXT     body
+        VARCHAR  ref_type
+        BIGINT   ref_id
+        BOOLEAN  is_read
+        DATETIME sent_at
+    }
+
+    %% ── SUPPLIER CHAIN ──────────────────────────────
+    users               ||--o{ supplier_products  : "supplier_id  (Supplier submits goods)"
+    users               ||--o{ supplier_payments  : "supplier_id  (Supplier receives payment)"
+    supplier_products   ||--o{ supplier_payments  : "supplier_product_id"
+    supplier_products   ||--o| products            : "supplier_product_id  (Admin publishes)"
+
+    %% ── WAREHOUSE ───────────────────────────────────
+    products            ||--o{ warehouse_stock    : "product_id  (Inventory receives stock)"
+
+    %% ── CUSTOMER SHOPPING ───────────────────────────
+    users               ||--||  carts             : "customer_id  (1 cart per customer)"
+    carts               ||--o{  cart_items        : "cart_id"
+    cart_items          }o--||  products          : "product_id"
+
+    %% ── ORDERS ──────────────────────────────────────
+    users               ||--o{  orders            : "customer_id  (Customer places order)"
+    orders              ||--o{  order_items       : "order_id"
+    order_items         }o--||  products          : "product_id"
+
+    %% ── PAYMENT (Customer → Order) ──────────────────
+    orders              ||--||  payments          : "order_id  (1 payment per order)"
+
+    %% ── DELIVERY ────────────────────────────────────
+    orders              ||--||  deliveries        : "order_id  (1 delivery per order)"
+    users               ||--o{  deliveries        : "delivery_agent_id  (Agent delivers)"
+    users               ||--o{  orders            : "delivery_agent_id  (assigned by admin)"
+
+    %% ── MESSAGES ────────────────────────────────────
+    users               ||--o{  messages          : "sender_id"
+    users               ||--o{  messages          : "receiver_id"
+</div>
+
+<!-- ── Table Summary Cards ── -->
+<div class="cards">
+
+  <div class="card">
+    <h3>👤 users</h3>
+    <ul>
+      <li><b>role</b>: ADMIN | SUPPLIER | INVENTORY | CUSTOMER | DELIVERY</li>
+      <li>Single table for ALL role types</li>
+      <li>Referenced by almost every table</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>📦 supplier_products</h3>
+    <ul>
+      <li>Supplier submits a product request</li>
+      <li><b>status</b>: PENDING → APPROVED → RECEIVED → PAID</li>
+      <li>FK → <b>users</b> (supplier_id)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>💰 supplier_payments</h3>
+    <ul>
+      <li>Admin pays supplier after goods received</li>
+      <li>FK → <b>supplier_products</b> + <b>users</b></li>
+      <li><b>status</b>: PENDING | COMPLETED</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🏪 products</h3>
+    <ul>
+      <li>Admin publishes a product for customers</li>
+      <li>FK → <b>supplier_products</b></li>
+      <li>Drives shopping, orders, cart</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🏭 warehouse_stock</h3>
+    <ul>
+      <li>Inventory team logs received goods</li>
+      <li>FK → <b>products</b></li>
+      <li>Tracks quantity, location, expiry</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🛒 carts</h3>
+    <ul>
+      <li>One cart per customer (1:1 with users)</li>
+      <li>FK → <b>users</b> (customer_id, UNIQUE)</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🧺 cart_items</h3>
+    <ul>
+      <li>Products inside a cart</li>
+      <li>FK → <b>carts</b> + <b>products</b></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🧾 orders</h3>
+    <ul>
+      <li>Customer places order at checkout</li>
+      <li>FK → <b>users</b> (customer_id + delivery_agent_id)</li>
+      <li><b>status</b>: PLACED → CONFIRMED → SHIPPED → DELIVERED</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>📋 order_items</h3>
+    <ul>
+      <li>Line items inside an order</li>
+      <li>FK → <b>orders</b> + <b>products</b></li>
+      <li>Stores unit_price at time of purchase</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>💳 payments</h3>
+    <ul>
+      <li>Customer payment for an order (1:1)</li>
+      <li>FK → <b>orders</b> (order_id, UNIQUE)</li>
+      <li><b>status</b>: PENDING | COMPLETED</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>🚚 deliveries</h3>
+    <ul>
+      <li>Delivery agent assigned to order (1:1)</li>
+      <li>FK → <b>orders</b> (UNIQUE) + <b>users</b> (delivery_agent_id)</li>
+      <li><b>status</b>: ASSIGNED | IN_TRANSIT | DELIVERED</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>✉️ messages</h3>
+    <ul>
+      <li>Internal messaging between users</li>
+      <li>FK → <b>users</b> (sender_id + receiver_id)</li>
+      <li>ref_type + ref_id link to any other table</li>
+    </ul>
+  </div>
+
+</div>
+
+<p style="text-align:center;color:#484f58;font-size:12px;margin-top:30px;">
+  Smart Grocery Management System · Spring Boot 3.2 · MySQL · JPA/Hibernate
+</p>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'dark', er: { diagramPadding: 30 } });
+</script>
+</body>
+</html>

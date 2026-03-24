@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Messages - Delivery</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/delivery.css}">
+    <style>
+        .message-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 0.8rem;
+            background: #fff;
+            transition: box-shadow 0.2s;
+        }
+
+        .message-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .message-card.unread {
+            border-left: 4px solid #e67e22;
+            background: #fef9f0;
+        }
+
+        .message-card.read {
+            border-left: 4px solid #bdc3c7;
+        }
+
+        .msg-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.4rem;
+        }
+
+        .msg-sender {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .role-badge {
+            background: #e67e22;
+            color: #fff;
+            border-radius: 12px;
+            padding: 2px 10px;
+            font-size: 11px;
+            margin-left: 6px;
+        }
+
+        .new-badge {
+            background: #e74c3c;
+            color: #fff;
+            border-radius: 12px;
+            padding: 2px 9px;
+            font-size: 11px;
+            margin-left: 6px;
+        }
+
+        .msg-time {
+            color: #999;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
+
+        .msg-subject {
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 0.3rem;
+            font-size: 0.95rem;
+        }
+
+        .msg-body {
+            color: #555;
+            font-size: 0.93rem;
+            line-height: 1.5;
+            margin-bottom: 0.6rem;
+        }
+
+        .reply-toggle-btn {
+            background: none;
+            border: 1px solid #e67e22;
+            color: #e67e22;
+            border-radius: 6px;
+            padding: 4px 14px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .reply-toggle-btn:hover {
+            background: #e67e22;
+            color: #fff;
+        }
+
+        .reply-form-area {
+            display: none;
+            margin-top: 0.8rem;
+            border-top: 1px dashed #ddd;
+            padding-top: 0.8rem;
+        }
+
+        .reply-form-area textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.5rem 0.8rem;
+            font-size: 0.9rem;
+            resize: vertical;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .reply-form-area textarea:focus {
+            outline: none;
+            border-color: #e67e22;
+            box-shadow: 0 0 0 2px rgba(230, 126, 34, 0.15);
+        }
+
+        .reply-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-reply-send {
+            background: #e67e22;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 18px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .btn-reply-send:hover {
+            background: #d35400;
+        }
+
+        .btn-cancel {
+            background: #f0f0f0;
+            color: #666;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .btn-cancel:hover {
+            background: #e0e0e0;
+        }
+
+        .sent-card {
+            border-left: 4px solid #27ae60;
+            background: #f6fff9;
+            border-radius: 8px;
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .sent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.3rem;
+        }
+
+        .sent-to {
+            font-weight: 600;
+            color: #1e8449;
+            font-size: 0.93rem;
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            color: #aaa;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <span class="brand" style="color:#16a085;">Smart Grocery</span>
+        <a th:href="@{/delivery/dashboard}">Dashboard</a>
+        <a th:href="@{/delivery/my-deliveries}">My Deliveries</a>
+        <a th:href="@{/delivery/messages}" class="active">Messages</a>
+        <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+    </div>
+    <div class="main-content">
+        <div class="top-bar">
+            <span class="page-title">📬 Messages</span>
+            <span>Welcome, <strong th:text="${user.name}"></strong></span>
+        </div>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <!-- COMPOSE MESSAGE -->
+        <div class="card" style="max-width:700px; margin-bottom:1.5rem;">
+            <div class="section-title">✉️ Send Message</div>
+            <form method="post" th:action="@{/delivery/messages/send}">
+                <div class="form-group" style="margin-bottom:0.8rem;">
+                    <label style="font-weight:600; color:#2c3e50;">To</label>
+                    <select name="receiverId" required
+                        style="width:100%; padding:0.5rem 0.8rem; border:1px solid #ddd; border-radius:6px; font-size:0.9rem; box-sizing:border-box;">
+                        <option value="">-- Select Recipient --</option>
+                        <optgroup label="👔 Admin" th:if="${!#lists.isEmpty(admins)}">
+                            <option th:each="a : ${admins}" th:value="${a.id}"
+                                th:text="${a.name + ' (' + a.email + ')'}"></option>
+                        </optgroup>
+                        <optgroup label="📦 Inventory Managers" th:if="${!#lists.isEmpty(inventoryManagers)}">
+                            <option th:each="mgr : ${inventoryManagers}" th:value="${mgr.id}"
+                                th:text="${mgr.name + ' (' + mgr.email + ')'}"></option>
+                        </optgroup>
+                    </select>
+                </div>
+                <div class="form-group" style="margin-bottom:0.8rem;">
+                    <label style="font-weight:600; color:#2c3e50;">Subject</label>
+                    <input type="text" name="subject" placeholder="Enter message subject"
+                        style="width:100%; padding:0.5rem 0.8rem; border:1px solid #ddd; border-radius:6px; font-size:0.9rem; box-sizing:border-box;">
+                </div>
+                <div class="form-group" style="margin-bottom:0.8rem;">
+                    <label style="font-weight:600; color:#2c3e50;">Message</label>
+                    <textarea name="body" rows="4" required placeholder="Type your message..."
+                        style="width:100%; padding:0.6rem 0.8rem; border:1px solid #ddd; border-radius:6px; font-size:0.9rem; resize:vertical; box-sizing:border-box; font-family:inherit;"></textarea>
+                </div>
+                <button type="submit" class="btn btn-success"
+                    style="background:#e67e22; border:none; color:#fff; padding:8px 24px; border-radius:6px; cursor:pointer; font-size:0.9rem;">
+                    📤 Send Message
+                </button>
+            </form>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem;">
+
+            <!-- LEFT: INBOX -->
+            <div>
+                <div class="card">
+                    <div class="section-title">📥 Inbox</div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(messages)}">
+                        <div style="font-size:2.5rem;">📭</div>
+                        <p style="color:#888; margin-top:0.5rem;">No messages yet</p>
+                    </div>
+
+                    <div th:each="msg, iterStat : ${messages}" class="message-card"
+                        th:classappend="${msg.read ? 'read' : 'unread'}">
+                        <div class="msg-header">
+                            <div>
+                                <span class="msg-sender" th:text="${msg.sender.name}"></span>
+                                <span class="role-badge" th:text="${msg.sender.role}"></span>
+                                <span class="new-badge" th:unless="${msg.read}">New</span>
+                            </div>
+                            <span class="msg-time"
+                                th:text="${#temporals.format(msg.sentAt, 'dd MMM yyyy, hh:mm a')}"></span>
+                        </div>
+                        <div class="msg-subject" th:if="${msg.subject != null and !msg.subject.isEmpty()}">
+                            📌 <span th:text="${msg.subject}"></span>
+                        </div>
+                        <div class="msg-body" th:text="${msg.body}"></div>
+
+                        <button class="reply-toggle-btn" th:onclick="'toggleReply(' + ${iterStat.index} + ')'">💬
+                            Reply</button>
+
+                        <div class="reply-form-area" th:id="'reply-form-' + ${iterStat.index}">
+                            <form method="post" th:action="@{/delivery/messages/reply}">
+                                <input type="hidden" name="receiverId" th:value="${msg.sender.id}">
+                                <input type="hidden" name="subject"
+                                    th:value="${'Re: ' + (msg.subject != null and !msg.subject.isEmpty() ? msg.subject : 'Your message')}">
+                                <textarea name="body" rows="3" required
+                                    placeholder="Type your reply here..."></textarea>
+                                <div class="reply-actions">
+                                    <button type="submit" class="btn-reply-send">📤 Send Reply</button>
+                                    <button type="button" class="btn-cancel"
+                                        th:onclick="'toggleReply(' + ${iterStat.index} + ')'">❌ Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: SENT MESSAGES -->
+            <div>
+                <div class="card">
+                    <div class="section-title">📤 Sent Messages</div>
+                    <div class="empty-state" th:if="${#lists.isEmpty(sentMessages)}">
+                        <div style="font-size:2.5rem;">📝</div>
+                        <p style="color:#888; margin-top:0.5rem;">No sent messages yet</p>
+                    </div>
+
+                    <div th:each="msg : ${sentMessages}" class="sent-card">
+                        <div class="sent-header">
+                            <span class="sent-to">To: <span th:text="${msg.receiver.name}"></span>
+                                <span style="font-size:0.8em; color:#888; font-weight:400;"
+                                    th:text="'(' + ${msg.receiver.role} + ')'"></span>
+                            </span>
+                            <small style="color:#aaa;"
+                                th:text="${#temporals.format(msg.sentAt, 'dd MMM yyyy, hh:mm a')}"></small>
+                        </div>
+                        <div style="color:#666; font-size:0.85rem;"
+                            th:if="${msg.subject != null and !msg.subject.isEmpty()}"
+                            th:text="'Subject: ' + ${msg.subject}"></div>
+                        <div style="color:#444; font-size:0.9rem; margin-top:0.2rem;" th:text="${msg.body}"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function toggleReply(index) {
+            var form = document.getElementById('reply-form-' + index);
+            if (form.style.display === 'block') {
+                form.style.display = 'none';
+            } else {
+                document.querySelectorAll('.reply-form-area').forEach(function (el) { el.style.display = 'none'; });
+                form.style.display = 'block';
+                form.querySelector('textarea').focus();
+            }
+        }
+    </script>
+</body>
+
+</html>

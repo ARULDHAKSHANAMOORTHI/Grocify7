@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Shop - Smart Grocery</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+    <style>
+        /* ── Sidebar category section ── */
+        .sidebar-section-title {
+            color: #95a5a6;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 0.8rem 1rem 0.3rem 1rem;
+            display: block;
+        }
+        .sidebar-cat-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            color: #ecf0f1;
+            padding: 0.6rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.95rem;
+            list-style: none;
+            margin-bottom: 0.15rem;
+            transition: background 0.15s;
+        }
+        .sidebar-cat-toggle:hover {
+            background: #34495e;
+        }
+        details[open] .sidebar-cat-toggle {
+            background: #34495e;
+            color: #27ae60;
+        }
+        details[open] .sidebar-cat-toggle .cat-arrow { transform: rotate(90deg); }
+        .cat-arrow {
+            font-size: 0.65rem;
+            transition: transform 0.2s;
+            display: inline-block;
+        }
+        .sidebar-submenu {
+            padding-left: 0.5rem;
+            margin-bottom: 0.4rem;
+        }
+        .sidebar-submenu a {
+            display: block;
+            color: #bdc3c7;
+            padding: 0.4rem 0.75rem;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.88rem;
+            margin-bottom: 0.1rem;
+            border-left: 3px solid transparent;
+            transition: background 0.15s, color 0.15s, border-color 0.15s;
+        }
+        .sidebar-submenu a:hover {
+            background: #34495e;
+            color: #ecf0f1;
+            border-left-color: #27ae60;
+        }
+        .sidebar-submenu a.active {
+            background: #1a5c34;
+            color: #fff;
+            border-left-color: #27ae60;
+            font-weight: 600;
+        }
+        /* ── Product badge ── */
+        .product-badge {
+            display: inline-block;
+            padding: 0.2rem 0.55rem;
+            border-radius: 12px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            background: #e8f5e9;
+            color: #27ae60;
+            margin-bottom: 0.4rem;
+        }
+    </style>
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand" style="color:#27ae60; display:block; padding:0.6rem 1rem 1rem; font-size:1.1rem; font-weight:700;">&#127809; Smart Grocery</span>
+
+    <a th:href="@{/customer/shop}"
+       th:classappend="${selectedCategory == null and keyword == null} ? 'active' : ''">&#127956; Shop</a>
+
+    <!-- ── Categories (collapsible) ── -->
+    <span class="sidebar-section-title">Browse</span>
+    <details th:attr="open=${selectedCategory != null} ? 'open' : null">
+        <summary class="sidebar-cat-toggle">
+            <span class="cat-arrow">&#9658;</span> &#127873; Categories
+        </summary>
+        <div class="sidebar-submenu">
+            <a th:href="@{/customer/shop(keyword=${keyword})}"
+               th:classappend="${selectedCategory == null} ? 'active' : ''">&#10022; All Products</a>
+            <a th:each="cat : ${categories}"
+               th:href="@{/customer/shop(category=${cat.name()}, keyword=${keyword})}"
+               th:classappend="${selectedCategory != null and selectedCategory.name() == cat.name()} ? 'active' : ''"
+               th:text="${cat.displayName}"></a>
+        </div>
+    </details>
+
+    <span class="sidebar-section-title">Account</span>
+    <a th:href="@{/customer/cart}">&#128722; My Cart</a>
+    <a th:href="@{/customer/orders}">&#128196; Order History</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c; margin-top:1rem;">&#128682; Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar">
+        <span class="page-title">Browse Products</span>
+        <span>Welcome, <strong th:text="${user.name}"></strong></span>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+    <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+    <!-- Search bar -->
+    <form method="get" th:action="@{/customer/shop}" style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+        <input type="hidden" name="category" th:if="${selectedCategory}" th:value="${selectedCategory}">
+        <input type="text" name="keyword" th:value="${keyword}" placeholder="Search products..." style="flex:1; padding:0.5rem; border:1px solid #ddd; border-radius:4px;">
+        <button type="submit" class="btn btn-primary">Search</button>
+        <a th:href="@{/customer/shop}" class="btn btn-warning">Clear</a>
+    </form>
+
+    <!-- Active filter label -->
+    <div th:if="${selectedCategory}" style="margin-bottom:1rem; color:#555; font-size:0.9rem; background:#e8f5e9; padding:0.5rem 0.9rem; border-radius:6px; display:inline-flex; align-items:center; gap:0.5rem;">
+        <span>&#127873;</span>
+        <strong th:text="${selectedCategory.displayName}"></strong>
+        <a th:href="@{/customer/shop(keyword=${keyword})}" style="color:#e74c3c; margin-left:0.5rem; text-decoration:none;" title="Remove filter">&#10005; clear</a>
+    </div>
+
+    <div class="product-grid">
+        <div th:each="product : ${products}" class="product-card">
+            <img th:if="${product.pictureUrl}" th:src="${product.pictureUrl}" th:alt="${product.name}">
+            <div th:unless="${product.pictureUrl}" style="height:180px; background:#e8f5e9; display:flex; align-items:center; justify-content:center; color:#888;">No Image</div>
+            <div class="product-info">
+                <div class="product-badge" th:if="${product.category}" th:text="${product.category.displayName}"></div>
+                <div class="product-name" th:text="${product.name}"></div>
+                <div class="product-price">&#8377;<span th:text="${product.price}"></span></div>
+                <div class="product-stock" th:text="'Stock: ' + ${product.currentStock} + ' units'"></div>
+                <form method="post" th:action="@{/customer/cart}" style="margin-top:0.75rem; display:flex; gap:0.5rem;">
+                    <input type="hidden" name="productId" th:value="${product.id}">
+                    <input type="number" name="quantity" value="1"
+                           th:min="${product.minQuantity}"
+                           th:max="${product.maxQuantity != null ? product.maxQuantity : product.currentStock}"
+                           style="width:60px; padding:0.3rem;">
+                    <button type="submit" class="btn btn-success" th:disabled="${product.currentStock == 0}">
+                        <span th:text="${product.currentStock > 0 ? 'Add to Cart' : 'Out of Stock'}"></span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <p th:if="${#lists.isEmpty(products)}" style="text-align:center; color:#888; margin-top:3rem;">No products found.</p>
+</div>
+<script th:src="@{/js/customer.js}"></script>
+</body>
+</html>

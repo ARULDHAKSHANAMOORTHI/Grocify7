@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Publish Product - Admin</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+
+<body>
+    <div class="sidebar">
+        <span class="brand">Smart Grocery</span>
+        <a th:href="@{/admin/dashboard}">Dashboard</a>
+        <a th:href="@{/admin/supplier-requests}">Supplier Requests</a>
+        <a th:href="@{/admin/publish-product}" class="active">Publish Product</a>
+        <a th:href="@{/admin/manage-products}">Manage Products</a>
+        <a th:href="@{/admin/orders}">Orders &amp; Delivery</a>
+        <a th:href="@{/admin/stock-alerts}">Stock Alerts</a>
+        <a th:href="@{/admin/messages}">Messages</a>
+        <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+    </div>
+    <div class="main-content">
+        <div class="top-bar"><span class="page-title">Publish Product for Customers</span></div>
+
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+        <div th:if="${error}" class="alert alert-danger" th:text="${error}"></div>
+
+        <div class="card" style="max-width:600px;">
+            <form method="post" th:action="@{/admin/publish-product}" th:object="${publishRequest}">
+                <div class="form-group">
+                    <label>Supplier Product <small style="color:#888;">(Only received products with remaining
+                            stock)</small></label>
+                    <select th:field="*{supplierProductId}" required id="supplierProductSelect">
+                        <option value="" data-remaining="0">Select supplier product</option>
+                        <option th:each="sp : ${supplierProducts}" th:value="${sp.id}"
+                            th:attr="data-remaining=${sp.quantity - (sp.publishedQuantity != null ? sp.publishedQuantity : 0)}"
+                            th:text="${sp.name + ' — ' + (sp.quantity - (sp.publishedQuantity != null ? sp.publishedQuantity : 0)) + ' of ' + sp.quantity + ' units remaining (by ' + sp.supplier.name + ')'}">
+                        </option>
+                    </select>
+                    <small th:if="${#lists.isEmpty(supplierProducts)}"
+                        style="color:#e74c3c; display:block; margin-top:0.5rem;">
+                        ⚠ No products available. Supplier products must be received by inventory with remaining stock.
+                    </small>
+                </div>
+                <div class="form-group">
+                    <label>Product Name</label>
+                    <input type="text" th:field="*{name}" required placeholder="Display name">
+                </div>
+                <div class="form-group">
+                    <label>Category</label>
+                    <select th:field="*{category}" required>
+                        <option th:each="cat : ${T(com.smartgrocery.enums.ProductCategory).values()}"
+                            th:value="${cat.name()}" th:text="${cat.displayName}"
+                            th:selected="${cat == publishRequest.category}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea th:field="*{description}" rows="3" placeholder="Product description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Selling Price (&#8377;)</label>
+                    <input type="number" th:field="*{price}" step="0.01" min="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>Quantity to Publish <small id="stockInfo" style="color:#2980b9;"></small></label>
+                    <input type="number" th:field="*{initialStock}" min="1" required id="initialStockInput"
+                        placeholder="Enter quantity to publish">
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem;">
+                    <div class="form-group">
+                        <label>Min Purchase Qty</label>
+                        <input type="number" th:field="*{minQuantity}" min="1" value="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Purchase Qty</label>
+                        <input type="number" th:field="*{maxQuantity}" min="1">
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success">Publish Product</button>
+            </form>
+        </div>
+    </div>
+    <script th:src="@{/js/admin.js}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            var select = document.getElementById('supplierProductSelect');
+            var stockInput = document.getElementById('initialStockInput');
+            var stockInfo = document.getElementById('stockInfo');
+
+            function updateStockLimit() {
+                var selected = select.options[select.selectedIndex];
+                var remaining = parseInt(selected.getAttribute('data-remaining')) || 0;
+                if (select.value && remaining > 0) {
+                    stockInput.max = remaining;
+                    stockInput.value = remaining;
+                    stockInfo.textContent = '(Max available: ' + remaining + ' units)';
+                    stockInput.disabled = false;
+                } else {
+                    stockInput.max = '';
+                    stockInput.value = '';
+                    stockInfo.textContent = '';
+                }
+            }
+
+            select.addEventListener('change', updateStockLimit);
+            updateStockLimit();
+        });
+    </script>
+</body>
+
+</html>

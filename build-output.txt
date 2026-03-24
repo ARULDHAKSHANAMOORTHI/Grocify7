@@ -1,0 +1,36 @@
+﻿[WARNING] Unable to find the root directory. Create a .mvn directory in the root directory or add the root="true" attribute on the root project's model to identify it.
+[INFO] Scanning for projects...
+[WARNING] 
+[WARNING] 1 problem was encountered while building the effective model for 'com.smartgrocery:smart-grocery-management:jar:1.0.0' (use -e to see details)
+[WARNING] 
+[WARNING] Total model problems reported: 1
+[WARNING] 
+[WARNING] It is highly recommended to fix these problems because they threaten the stability of your build.
+[WARNING] 
+[WARNING] For this reason, future Maven versions might no longer support building such malformed projects.
+[WARNING] 
+[INFO] 
+[INFO] -------------< com.smartgrocery:smart-grocery-management >--------------
+[INFO] Building smart-grocery-management 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[WARNING] 1 problem was encountered while building the effective model for 'org.springframework.data:spring-data-jpa:jar:3.2.0' during dependency collection step for project (use -X to see details)
+[WARNING] 1 problem was encountered while building the effective model for 'org.springframework.data:spring-data-commons:jar:3.2.0' during dependency collection step for project (use -X to see details)
+[INFO] 
+[INFO] --- clean:3.3.2:clean (default-clean) @ smart-grocery-management ---
+[INFO] Deleting C:\Users\2471790\Project_SGIM\Java_arul\smart-grocery-management\target
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ smart-grocery-management ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 31 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.11.0:compile (default-compile) @ smart-grocery-management ---
+[INFO] Changes detected - recompiling the module! :source
+[INFO] Compiling 61 source files with javac [debug release 17] to target\classes
+[WARNING] /C:/Users/2471790/Project_SGIM/Java_arul/smart-grocery-management/src/main/java/com/smartgrocery/entity/User.java:[37,21] @Builder will ignore the initializing expression entirely. If you want the initializing expression to serve as default, add @Builder.Default. If it is not supposed to be settable during building, make the field final.
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  15.658 s
+[INFO] Finished at: 2026-03-14T11:47:32+05:30
+[INFO] ------------------------------------------------------------------------

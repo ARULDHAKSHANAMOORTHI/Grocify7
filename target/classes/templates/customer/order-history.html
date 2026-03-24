@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Order History - Smart Grocery</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/customer.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand" style="color:#27ae60;">Smart Grocery</span>
+    <a th:href="@{/customer/shop}">Shop</a>
+    <a th:href="@{/customer/cart}">My Cart</a>
+    <a th:href="@{/customer/orders}" class="active">Order History</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar">
+        <span class="page-title">My Orders</span>
+        <span>Welcome, <strong th:text="${user.name}"></strong></span>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+    <div th:each="order : ${orders}" class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+            <div>
+                <h3>Order #<span th:text="${order.id}"></span></h3>
+                <p style="color:#666;">Placed: <span th:text="${order.placedAt}"></span></p>
+            </div>
+            <div style="text-align:right;">
+                <span class="badge" th:classappend="'badge-' + ${order.status.name().toLowerCase()}"
+                      th:text="${order.status}"></span>
+                <div style="font-size:1.2rem; font-weight:bold; color:#27ae60; margin-top:0.5rem;">
+                    &#8377;<span th:text="${order.totalAmount}"></span>
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:0.75rem;">
+            <strong>Items:</strong>
+            <span th:each="item, stat : ${order.items}">
+                <span th:text="${item.product.name}"></span> x<span th:text="${item.quantity}"></span>
+                <span th:unless="${stat.last}">, </span>
+            </span>
+        </div>
+        <p style="margin-top:0.5rem; color:#666;">Deliver to: <span th:text="${order.deliveryAddress}"></span></p>
+        <div th:if="${order.status.name() == 'PLACED'}" style="margin-top:0.75rem;">
+            <a th:href="@{'/customer/orders/' + ${order.id} + '/pay'}" class="btn btn-primary">Complete Payment</a>
+        </div>
+        <div th:if="${order.status.name() != 'PLACED'}" style="margin-top:0.75rem;">
+            <a th:href="@{'/customer/orders/' + ${order.id} + '/invoice'}"
+               class="btn btn-success" style="background:#27ae60;">
+                &#128196; View Invoice
+            </a>
+        </div>
+    </div>
+
+    <div th:if="${#lists.isEmpty(orders)}" class="card">
+        <p style="text-align:center; color:#888; padding:2rem;">No orders yet. <a th:href="@{/customer/shop}">Start shopping!</a></p>
+    </div>
+</div>
+<script th:src="@{/js/customer.js}"></script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/inventory.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand" style="color:#16a085;">Smart Grocery</span>
+    <a th:href="@{/inventory/dashboard}" class="active">Dashboard</a>
+    <a th:href="@{/inventory/messages}">Messages</a>
+    <a th:href="@{/inventory/receive-goods}">Receive Goods</a>
+    <a th:href="@{/inventory/load-orders}">Load Orders</a>
+    <a th:href="@{/inventory/stock}">Stock Audit</a>
+    <a th:href="@{/inventory/stock/expiring}">Expiring Stock</a>
+    <a th:href="@{/inventory/stock/critical}">Critical Stock</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar">
+        <span class="page-title">Inventory Dashboard</span>
+        <span>Welcome, <strong th:text="${user.name}"></strong></span>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-card">
+            <div class="number" th:text="${unreadMessages}">0</div>
+            <div class="label">Unread Messages</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" th:text="${ordersToLoad}">0</div>
+            <div class="label">Orders to Load</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" style="color:#f39c12;" th:text="${expiringAlerts}">0</div>
+            <div class="label">Expiring Soon</div>
+        </div>
+        <div class="stat-card">
+            <div class="number" style="color:#e74c3c;" th:text="${criticalAlerts}">0</div>
+            <div class="label">Critical Stock</div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Quick Actions</h3>
+        <div style="display:flex; gap:1rem; margin-top:1rem; flex-wrap:wrap;">
+            <a th:href="@{/inventory/messages}" class="btn btn-primary">View Messages</a>
+            <a th:href="@{/inventory/receive-goods}" class="btn btn-success">Receive Goods</a>
+            <a th:href="@{/inventory/load-orders}" class="btn btn-warning">Load Orders</a>
+            <a th:href="@{/inventory/stock}" class="btn btn-danger">Stock Audit</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

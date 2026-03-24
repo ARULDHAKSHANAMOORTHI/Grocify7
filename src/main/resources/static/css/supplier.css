@@ -1,0 +1,4 @@
+.submission-card { border-left: 4px solid #9b59b6; }
+.status-timeline { display: flex; gap: 1rem; margin: 1rem 0; }
+.timeline-step { flex: 1; text-align: center; padding: 0.5rem; border-radius: 4px; background: #f8f9fa; font-size: 0.85rem; }
+.timeline-step.active { background: #3498db; color: white; }

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Payment History - Supplier</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+</head>
+<body>
+<div class="sidebar">
+    <span class="brand" style="color:#9b59b6;">Smart Grocery</span>
+    <a th:href="@{/supplier/dashboard}">Dashboard</a>
+    <a th:href="@{/supplier/add-product}">Submit Product</a>
+    <a th:href="@{/supplier/payments}" class="active">Payment History</a>
+    <a th:href="@{/supplier/messages}">Messages</a>
+    <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+</div>
+<div class="main-content">
+    <div class="top-bar">
+        <span class="page-title">Payment History</span>
+        <span>Welcome, <strong th:text="${user.name}"></strong></span>
+    </div>
+
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>Invoice #</th>
+                    <th>Product</th>
+                    <th>Amount</th>
+                    <th>Payment Method</th>
+                    <th>Transaction ID</th>
+                    <th>Status</th>
+                    <th>Paid At</th>
+                    <th>Invoice</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="payment : ${payments}">
+                    <td style="font-weight:600; color:#9b59b6;">
+                        SGM-INV-<span th:text="${payment.id}"></span>
+                    </td>
+                    <td th:text="${payment.supplierProduct.name}"></td>
+                    <td>&#8377;<span th:text="${#numbers.formatDecimal(payment.amount, 1, 2)}"></span></td>
+                    <td th:text="${payment.paymentMethod ?: '-'}"></td>
+                    <td th:text="${payment.transactionId ?: '-'}"></td>
+                    <td>
+                        <span class="badge" th:classappend="${payment.status.name() == 'COMPLETED' ? 'badge-approved' : 'badge-pending'}"
+                              th:text="${payment.status}"></span>
+                    </td>
+                    <td th:text="${payment.paidAt != null ? #temporals.format(payment.paidAt, 'dd MMM yyyy') : 'Pending'}"></td>
+                    <td>
+                        <a th:if="${payment.status.name() == 'COMPLETED'}"
+                           th:href="@{'/supplier/payments/' + ${payment.id} + '/invoice'}"
+                           class="btn btn-success" style="font-size:0.8rem; padding:0.3rem 0.7rem;">
+                            &#128196; View
+                        </a>
+                        <span th:unless="${payment.status.name() == 'COMPLETED'}" style="color:#888;">-</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(payments)}">
+                    <td colspan="8" style="text-align:center; color:#666;">No payments yet</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

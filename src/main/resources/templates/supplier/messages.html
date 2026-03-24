@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Messages - Supplier</title>
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/supplier.css}">
+    <style>
+        .messages-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .messages-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .message-card {
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 1rem;
+            background: #fff;
+            transition: box-shadow 0.2s;
+        }
+
+        .message-card:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .message-card.unread {
+            border-left: 4px solid #9b59b6;
+            background: #fdf8ff;
+        }
+
+        .message-card.read {
+            border-left: 4px solid #bdc3c7;
+        }
+
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 0.5rem;
+        }
+
+        .message-sender {
+            font-weight: 600;
+            color: #2c3e50;
+            font-size: 1rem;
+        }
+
+        .role-badge {
+            background: #9b59b6;
+            color: #fff;
+            border-radius: 12px;
+            padding: 2px 10px;
+            font-size: 11px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .new-badge {
+            background: #e74c3c;
+            color: #fff;
+            border-radius: 12px;
+            padding: 2px 9px;
+            font-size: 11px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+
+        .message-time {
+            color: #999;
+            font-size: 0.82rem;
+            white-space: nowrap;
+        }
+
+        .message-subject {
+            font-weight: 600;
+            color: #34495e;
+            margin-bottom: 0.35rem;
+            font-size: 0.95rem;
+        }
+
+        .message-body {
+            color: #555;
+            font-size: 0.93rem;
+            line-height: 1.55;
+            margin-bottom: 0.8rem;
+        }
+
+        .reply-toggle-btn {
+            background: none;
+            border: 1px solid #9b59b6;
+            color: #9b59b6;
+            border-radius: 6px;
+            padding: 4px 14px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+
+        .reply-toggle-btn:hover {
+            background: #9b59b6;
+            color: #fff;
+        }
+
+        .reply-form-area {
+            display: none;
+            margin-top: 1rem;
+            border-top: 1px dashed #ddd;
+            padding-top: 1rem;
+        }
+
+        .reply-form-area textarea {
+            width: 100%;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.9rem;
+            resize: vertical;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+
+        .reply-form-area textarea:focus {
+            outline: none;
+            border-color: #9b59b6;
+            box-shadow: 0 0 0 2px rgba(155, 89, 182, 0.15);
+        }
+
+        .reply-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-reply-send {
+            background: #9b59b6;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 18px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .btn-reply-send:hover {
+            background: #7d3c98;
+        }
+
+        .btn-cancel {
+            background: #f0f0f0;
+            color: #666;
+            border: none;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-size: 0.88rem;
+            cursor: pointer;
+        }
+
+        .btn-cancel:hover {
+            background: #e0e0e0;
+        }
+
+        .sent-card {
+            border-left: 4px solid #27ae60;
+            background: #f6fff9;
+            border-radius: 8px;
+            padding: 0.9rem 1.2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .sent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.3rem;
+        }
+
+        .sent-to {
+            font-weight: 600;
+            color: #1e8449;
+            font-size: 0.93rem;
+        }
+
+        .sent-subject {
+            color: #666;
+            font-size: 0.85rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .sent-body {
+            color: #444;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .unread-banner {
+            background: #f0eaff;
+            border: 1px solid #d8c9f5;
+            border-radius: 8px;
+            padding: 0.65rem 1.2rem;
+            color: #6c3483;
+            font-size: 0.9rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: #aaa;
+        }
+
+        .section-title {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #f0f0f0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="sidebar">
+        <span class="brand" style="color:#9b59b6;">Smart Grocery</span>
+        <a th:href="@{/supplier/dashboard}">Dashboard</a>
+        <a th:href="@{/supplier/add-product}">Submit Product</a>
+        <a th:href="@{/supplier/payments}">Payment History</a>
+        <a th:href="@{/supplier/messages}" class="active">Messages</a>
+        <a th:href="@{/auth/logout}" style="color:#e74c3c;">Logout</a>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <span class="page-title">📬 Messages</span>
+            <span>Welcome, <strong th:text="${user.name}"></strong></span>
+        </div>
+
+        <!-- Success Alert -->
+        <div th:if="${success}" class="alert alert-success" th:text="${success}"></div>
+
+        <!-- Unread Banner -->
+        <div class="unread-banner" th:if="${unreadCount != null and unreadCount > 0}">
+            📢 You have <strong th:text="${unreadCount}"></strong>
+            <span th:text="${unreadCount == 1 ? 'unread message' : 'unread messages'}"></span>.
+            Click <strong>Reply</strong> on any message to respond.
+        </div>
+
+        <!-- COMPOSE MESSAGE TO ADMIN -->
+        <div class="card" style="max-width:700px; margin-bottom:1.5rem;">
+            <div class="section-title">✉️ Send Message to Admin</div>
+            <form method="post" th:action="@{/supplier/messages/send}">
+                <div class="form-group" style="margin-bottom:0.8rem;">
+                    <label style="font-weight:600; color:#2c3e50;">Subject</label>
+                    <input type="text" name="subject" required placeholder="Enter message subject"
+                        style="width:100%; padding:0.5rem 0.8rem; border:1px solid #ddd; border-radius:6px; font-size:0.9rem; box-sizing:border-box;">
+                </div>
+                <div class="form-group" style="margin-bottom:0.8rem;">
+                    <label style="font-weight:600; color:#2c3e50;">Message</label>
+                    <textarea name="body" rows="4" required placeholder="Type your message to admin here..."
+                        style="width:100%; padding:0.6rem 0.8rem; border:1px solid #ddd; border-radius:6px; font-size:0.9rem; resize:vertical; box-sizing:border-box; font-family:inherit;"></textarea>
+                </div>
+                <button type="submit" class="btn btn-success"
+                    style="background:#9b59b6; border:none; color:#fff; padding:8px 24px; border-radius:6px; cursor:pointer; font-size:0.9rem;">
+                    📤 Send to Admin
+                </button>
+            </form>
+        </div>
+
+        <div class="messages-grid">
+
+            <!-- LEFT: INBOX -->
+            <div>
+                <div class="card">
+                    <div class="section-title">📥 Inbox</div>
+
+                    <div class="empty-state" th:if="${#lists.isEmpty(messages)}">
+                        <div style="font-size:2.5rem;">📭</div>
+                        <p style="color:#888; margin-top:0.5rem;">No messages yet</p>
+                        <p style="color:#bbb; font-size:0.85rem;">Messages from Admin will appear here.</p>
+                    </div>
+
+                    <div th:each="msg, iterStat : ${messages}" class="message-card"
+                        th:classappend="${msg.read ? 'read' : 'unread'}">
+
+                        <div class="message-header">
+                            <div>
+                                <span class="message-sender" th:text="${msg.sender.name}"></span>
+                                <span class="role-badge" th:text="${msg.sender.role}"></span>
+                                <span class="new-badge" th:unless="${msg.read}">New</span>
+                            </div>
+                            <span class="message-time"
+                                th:text="${#temporals.format(msg.sentAt, 'dd MMM yyyy, hh:mm a')}"></span>
+                        </div>
+
+                        <div class="message-subject" th:if="${msg.subject != null and !msg.subject.isEmpty()}">
+                            📌 <span th:text="${msg.subject}"></span>
+                        </div>
+
+                        <div class="message-body" th:text="${msg.body}"></div>
+
+                        <!-- Reply Toggle Button -->
+                        <button class="reply-toggle-btn" th:onclick="'toggleReply(' + ${iterStat.index} + ')'">
+                            💬 Reply
+                        </button>
+
+                        <!-- Inline Reply Form -->
+                        <div class="reply-form-area" th:id="'reply-form-' + ${iterStat.index}">
+                            <form method="post" th:action="@{/supplier/messages/reply}">
+                                <input type="hidden" name="receiverId" th:value="${msg.sender.id}">
+                                <input type="hidden" name="subject"
+                                    th:value="${'Re: ' + (msg.subject != null and !msg.subject.isEmpty() ? msg.subject : 'Your message')}">
+                                <textarea name="body" rows="4" required
+                                    placeholder="Type your reply here..."></textarea>
+                                <div class="reply-actions">
+                                    <button type="submit" class="btn-reply-send">📤 Send Reply</button>
+                                    <button type="button" class="btn-cancel"
+                                        th:onclick="'toggleReply(' + ${iterStat.index} + ')'">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: SENT REPLIES -->
+            <div>
+                <div class="card">
+                    <div class="section-title">📤 Sent Replies</div>
+
+                    <div class="empty-state" th:if="${#lists.isEmpty(sentMessages)}">
+                        <div style="font-size:2.5rem;">📝</div>
+                        <p style="color:#888; margin-top:0.5rem;">No replies sent yet</p>
+                        <p style="color:#bbb; font-size:0.85rem;">Your replies to the admin will appear here.</p>
+                    </div>
+
+                    <div th:each="sent : ${sentMessages}" class="sent-card">
+                        <div class="sent-header">
+                            <span class="sent-to">
+                                To: <span th:text="${sent.receiver.name}"></span>
+                                <span style="font-size:0.8em; color:#888; font-weight:400;"
+                                    th:text="'(' + ${sent.receiver.role} + ')'"></span>
+                            </span>
+                            <small style="color:#aaa;"
+                                th:text="${#temporals.format(sent.sentAt, 'dd MMM yyyy, hh:mm a')}"></small>
+                        </div>
+                        <div class="sent-subject" th:if="${sent.subject != null and !sent.subject.isEmpty()}"
+                            th:text="'Subject: ' + ${sent.subject}"></div>
+                        <div class="sent-body" th:text="${sent.body}"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div><!-- end messages-grid -->
+    </div>
+
+    <script>
+        function toggleReply(index) {
+            const form = document.getElementById('reply-form-' + index);
+            if (form.style.display === 'block') {
+                form.style.display = 'none';
+            } else {
+                document.querySelectorAll('.reply-form-area').forEach(function (el) {
+                    el.style.display = 'none';
+                });
+                form.style.display = 'block';
+                form.querySelector('textarea').focus();
+            }
+        }
+    </script>
+</body>
+
+</html>
